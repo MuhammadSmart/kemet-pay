@@ -4,7 +4,7 @@ A small, static payment landing page. A customer scans one printed QR code, pick
 
 - React + TypeScript + Vite, Tailwind CSS v4, Lucide icons, `qrcode` for QR generation
 - Arabic-first (RTL) with English, light and dark mode, IBM Plex Sans Arabic (self-hosted, no Google Fonts request)
-- Owner page at `#/owner`: QR generator (PNG 2048px and SVG), colours, centred logo, preset amounts, and printable posters (A4, A5, countertop card) in three templates
+- Owner page at `#/owner`: QR generator (PNG 2048px and SVG), colours, optional centred logo, and printable posters (A4, A5, countertop card) in three templates
 - Arabic setup guide: [docs/SETUP-AR.md](docs/SETUP-AR.md)
 
 ## Run it
@@ -23,7 +23,7 @@ node scripts/screenshots.mjs screenshots   # (puppeteer-core, needs Chrome; also
 | Address | What |
 | --- | --- |
 | `/` | Customer payment page |
-| `/?amount=250` | Prefills a reminder amount (1 to 70,000 EGP, max 2 decimals) |
+| `/?amount=250` | Ignored. The page shows no amount. |
 | `/?method=instapay` or `vodafone` | That method is listed first and outlined |
 | `/?lang=en` | English |
 | `/#/owner` | Owner tools (QR generator and posters). Contains no secrets |
@@ -60,7 +60,7 @@ Rules the app enforces:
 | Capability | Status |
 | --- | --- |
 | Open an official InstaPay payment link | Supported when you paste one (`paymentLink`). Opens in a new tab with `noopener,noreferrer`. |
-| Pre-fill the amount inside InstaPay or Vodafone Cash | **Not supported.** No public documentation for passing an amount, so none is sent. The amount box is a reminder with a copy button. |
+| Pre-fill the amount inside InstaPay or Vodafone Cash | **Not supported.** No public documentation for passing an amount, and the page has no amount field: the customer types the amount in the official app. |
 | Vodafone Cash direct payment from the web page | **Not supported.** Vodafone Cash has no public web payment API for personal wallets. The page shows the number, a copy button and the transfer steps (dial `*9*7#` or use the Ana Vodafone app). A merchant link is shown only if you configure one. |
 | InstaPay deep links / invented URL schemes | **Not used.** Only the official `https` payment link you paste is opened. |
 | Confirming that a payment arrived | **Not possible** without a backend and an official verification API. The page never says a payment succeeded. Check your InstaPay / wallet notifications. |
@@ -69,13 +69,13 @@ Rules the app enforces:
 ## QR codes and printing
 
 1. Open `https://<your-site>/#/owner`.
-2. Pick what the code opens (payment page, InstaPay, Vodafone Cash, or your official InstaPay link), optionally a preset amount, colours and a centre logo. The preview updates live.
+2. Pick what the code opens (payment page, InstaPay, Vodafone Cash, or your official InstaPay link), colours and an optional centre logo. The preview updates live.
 3. Download PNG (2048 px) or SVG (vector, best for print shops).
 4. For a poster, choose style and size and press **Print / Save as PDF**. Set margins to "None" and enable background graphics. Posters keep a 7 mm margin at every size.
 
 Codes use error correction level H, a 4-module quiet zone and a contrast check (dark on light, 4.5:1 minimum). Always scan a printed proof with two phones before printing in bulk.
 
-The QR code only contains your page address (plus `method` and `amount`), so you can change payment details later without reprinting. Keep the address permanent: use a custom domain if you can.
+The QR code only contains your page address (plus `method`), so you can change payment details later without reprinting. Keep the address permanent: use a custom domain if you can.
 
 ## Deploy (GitHub Pages)
 
@@ -90,10 +90,15 @@ Note: GitHub's Pages terms restrict use as a free host for commercial transactio
 ## Security and privacy
 
 - No card data, PINs, passwords or OTPs are requested, processed or stored. No analytics, cookies or trackers. Only language and theme are saved in `localStorage`.
-- URL parameters: only `amount`, `method` and `lang` are read, each validated. No URL parameter is ever used as a redirect target.
+- URL parameters: only `method` and `lang` act on the page (`amount` is parsed but not displayed), each validated. No URL parameter is ever used as a redirect target.
 - A Content-Security-Policy meta tag blocks third-party scripts, and `no-referrer` is set.
 - The repository and site are public. Anything in `src/config.ts` is visible to everyone: use only details you are happy to show customers.
 
 ## Testing notes
 
 `npm run test` covers link validation, amount validation, URL parameters, clipboard (API and fallback), QR generation and colour checks, RTL and language switching, missing configuration, external navigation, and the owner page. Responsive layout is checked by `scripts/screenshots.mjs` in real Chrome. Not covered by automation: real Android and iOS Safari devices, and scanning with every phone camera.
+
+
+## Header logo
+
+The customer page ships text-only (no image mark). To add one later, put the file in `public/` and set `logo` in `src/config.ts`.

@@ -38,24 +38,16 @@ describe('customer page', () => {
     expect(screen.getByText(paymentConfig.instapay.paymentAddress)).toBeInTheDocument();
     expect(screen.getByText(paymentConfig.vodafoneCash.walletNumber)).toBeInTheDocument();
   });
-  it('prefills a valid amount from the URL and ignores an invalid one', () => {
+  it('shows no amount anywhere, even when ?amount= is in the URL', () => {
     mount('?amount=350');
-    expect(screen.getByRole('textbox', { name: /المبلغ/ })).toHaveValue('350');
-  });
-  it('ignores an invalid amount in the URL', () => {
-    mount('?amount=abc');
-    expect(screen.getByRole('textbox', { name: /المبلغ/ })).toHaveValue('');
-  });
-  it('validates the typed amount and offers copy only when valid', async () => {
-    mount();
-    const input = screen.getByRole('textbox', { name: /المبلغ/ });
-    await userEvent.type(input, '0');
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByText(/350/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'انسخ المبلغ' })).toBeNull();
-    await userEvent.clear(input);
-    await userEvent.type(input, '٢٥٠');
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('button', { name: 'انسخ المبلغ' })).toBeInTheDocument();
+  });
+  it('ships with a text-only header (no logo image) and shows one only if a logo is configured', () => {
+    mount();
+    expect(document.querySelector('header img')).toBeNull();
+    expect(paymentConfig.logo).toBe('');
   });
   it('copies the wallet number', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -66,9 +58,12 @@ describe('customer page', () => {
     expect(writeText).toHaveBeenCalledWith(paymentConfig.vodafoneCash.walletNumber);
     expect(await screen.findAllByText('تم النسخ')).not.toHaveLength(0);
   });
-  it('never claims a payment succeeded and says the app completes it', () => {
+  it('never claims a payment succeeded, says the app completes it, and carries no step lists or long notes', () => {
     mount();
-    expect(screen.getByText(/مش بتتحقق من الدفع/)).toBeInTheDocument();
+    expect(screen.getByText('الدفع بيتم عبر التطبيقات الرسمية')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(document.querySelector('details')).toBeNull();
+    expect(screen.queryByText(/أمانك/)).toBeNull();
     expect(screen.queryByText(/تم الدفع|payment (was )?successful/i)).toBeNull();
   });
   it('highlights and lists first the method chosen by the QR code', () => {
@@ -121,17 +116,19 @@ describe('missing configuration', () => {
 });
 
 describe('owner page', () => {
-  it('renders a live QR preview and updates it when the amount changes', async () => {
+  it('renders a live QR preview and updates it when the page address changes', async () => {
     window.history.replaceState({}, '', '/');
     window.location.hash = '#/owner';
     render(<PrefsProvider><App /></PrefsProvider>);
     const preview = await screen.findByTestId('qr-preview');
     const before = preview.innerHTML;
     expect(before).toContain('<svg');
-    await userEvent.type(screen.getByLabelText(/مبلغ محدد/), '100');
+    const base = screen.getByLabelText(/عنوان الصفحة/);
+    await userEvent.clear(base);
+    await userEvent.type(base, 'https://other.example/pay/');
     expect(within(screen.getByTestId('qr-preview')).getByRole('img', { hidden: true })).toBeTruthy();
     expect(screen.getByTestId('qr-preview').innerHTML).not.toBe(before);
-    expect(screen.getByText(/amount=100/)).toBeInTheDocument();
+    expect(screen.getAllByText(/other\.example/).length).toBeGreaterThan(0);
   });
   it('warns on low-contrast colours', async () => {
     window.location.hash = '#/owner';

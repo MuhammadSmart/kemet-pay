@@ -72,7 +72,7 @@ export default function Poster({ template, size, qrSvg, logoUrl, resolved, showD
       }}
     >
       <div style={{ background: th.band, color: th.bandFg, padding: `${mm(7)} ${mm(margin)} ${mm(3)}`, display: 'flex', alignItems: 'center', gap: mm(3), borderBottom: template === 'branded' ? `${mm(1.2)} solid ${th.rule}` : `${mm(0.3)} solid ${th.rule}` }}>
-        <img src={logoUrl} alt="" style={{ width: mm(10), height: mm(10), borderRadius: mm(2) }} />
+ {logoUrl && <img src={logoUrl} alt="" style={{ width: mm(10), height: mm(10), borderRadius: mm(2) }} />}
         <div style={{ lineHeight: 1.15 }}>
           <div style={{ fontSize: mm(6.2), fontWeight: 700 }}>{name}</div>
           <div style={{ fontSize: mm(3), opacity: 0.8 }}>{lang === 'ar' ? paymentConfig.businessNameEn : paymentConfig.businessName}</div>

@@ -9,7 +9,7 @@ export default function TopBar() {
   return (
     <header className="flex items-center justify-between gap-3 py-4 no-print">
       <div className="flex min-w-0 items-center gap-3">
-        <img src={logoSrc(paymentConfig.logo)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
+        {paymentConfig.logo && <img src={logoSrc(paymentConfig.logo)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />}
         <div className="min-w-0 leading-tight">
           <p className="truncate text-lg font-bold">{lang === 'ar' ? paymentConfig.businessName : paymentConfig.businessNameEn}</p>
           <p className="truncate text-xs text-muted dark:text-night-muted">{lang === 'ar' ? paymentConfig.businessNameEn : paymentConfig.businessName}</p>

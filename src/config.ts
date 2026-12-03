@@ -47,7 +47,7 @@ export interface PaymentConfig {
 export const paymentConfig: PaymentConfig = {
   businessName: 'كيميت',
   businessNameEn: 'KEMET',
-  logo: 'logo.svg',
+  logo: '', // optional brand mark under /public (e.g. 'logo.svg'); empty = text-only header
   currency: 'EGP',
   defaultLanguage: 'ar',
   siteUrl: '',

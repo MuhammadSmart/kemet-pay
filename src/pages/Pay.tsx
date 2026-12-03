@@ -1,18 +1,16 @@
-import { useMemo, useState } from 'react';
-import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { useMemo } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { paymentConfig } from '../config';
 import { readParams } from '../lib/params';
 import { resolveConfig } from '../lib/validate';
 import { usePrefs } from '../prefs';
 import TopBar from '../components/TopBar';
-import AmountInput from '../components/AmountInput';
 import { InstapayCard, VodafoneCard } from '../components/MethodCards';
 
 export default function Pay() {
   const { t } = usePrefs();
   const resolved = useMemo(() => resolveConfig(paymentConfig), []);
   const params = useMemo(() => readParams(window.location.search, paymentConfig.amount.min, paymentConfig.amount.max), []);
-  const [amount, setAmount] = useState(params.amount ?? '');
   const none = !resolved.instapay && !resolved.vodafone;
 
   // The method chosen by the QR code goes first and is outlined.
@@ -43,14 +41,9 @@ export default function Pay() {
           </section>
         ) : (
           <div className="space-y-4">
-            <AmountInput value={amount} onChange={setAmount} />
             <div className="grid gap-4 md:grid-cols-1">{cards.map((c) => c.el)}</div>
           </div>
         )}
-        <section className="mt-6 rounded-2xl border border-line bg-paper p-4 dark:border-night-line dark:bg-night-card" aria-labelledby="sec">
-          <h2 id="sec" className="flex items-center gap-2 text-sm font-bold"><ShieldCheck size={18} aria-hidden />{t.security}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-night-muted">{t.securityBody}</p>
-        </section>
       </main>
       <footer className="mt-6 text-center text-xs text-muted dark:text-night-muted">{t.poweredBy}</footer>
     </div>

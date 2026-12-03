@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, Download, Printer, Upload } from 'lucide-rea
 import { paymentConfig } from '../config';
 import { buildPayUrl } from '../lib/params';
 import { checkQrColors, downloadBlob, fileToDataUri, qrToPngBlob, qrToSvg } from '../lib/qr';
-import { parseAmount, resolveConfig, type MethodId } from '../lib/validate';
+import { resolveConfig, type MethodId } from '../lib/validate';
 import { logoSrc, usePrefs } from '../prefs';
 import TopBar from '../components/TopBar';
 import Poster, { POSTER_SIZES, type PosterSize, type PosterTemplate } from '../components/Poster';
@@ -85,10 +85,9 @@ export default function Owner() {
   const resolved = useMemo(() => resolveConfig(paymentConfig), []);
   const [base, setBase] = useState(defaultBase);
   const [target, setTarget] = useState<Target>('landing');
-  const [amount, setAmount] = useState('');
   const [fg, setFg] = useState('#0b1220');
   const [bg, setBg] = useState('#ffffff');
-  const [logoMode, setLogoMode] = useState<'none' | 'brand' | 'upload'>('brand');
+  const [logoMode, setLogoMode] = useState<'none' | 'brand' | 'upload'>(paymentConfig.logo ? 'brand' : 'none');
   const [brandData, setBrandData] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<string | null>(null);
   const [tpl, setTpl] = useState<PosterTemplate>('minimal');
@@ -99,16 +98,16 @@ export default function Owner() {
   const [scale, setScale] = useState(0.5);
 
   useEffect(() => {
+    if (!paymentConfig.logo) return;
     toDataUri(logoSrc(paymentConfig.logo)).then(setBrandData).catch(() => setBrandData(null));
   }, []);
 
-  const amt = parseAmount(amount, paymentConfig.amount.min, paymentConfig.amount.max);
-  const amountText = amt.ok ? amt.text : null;
+  const amountText = null; // the customer page shows no amount, so QR codes and posters carry none
   let text = '';
   let baseError = false;
   try {
     if (target === 'instapay-link') text = resolved.instapay?.link ?? '';
-    else text = buildPayUrl(base, { method: target === 'landing' ? null : target, amount: amountText });
+    else text = buildPayUrl(base, { method: target === 'landing' ? null : target });
   } catch {
     baseError = true;
   }
@@ -185,10 +184,6 @@ export default function Owner() {
                 <label className={lbl} htmlFor="bs">{s.base}</label>
                 <input id="bs" dir="ltr" className={field} value={base} onChange={(e) => setBase(e.target.value)} aria-invalid={baseError} />
               </div>
-              <div>
-                <label className={lbl} htmlFor="am">{s.amount}</label>
-                <input id="am" inputMode="decimal" className={field} value={amount} onChange={(e) => setAmount(e.target.value)} disabled={target === 'instapay-link'} />
-              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className={lbl} htmlFor="fg">{s.fg}</label><input id="fg" type="color" className={`${field} p-1`} value={fg} onChange={(e) => setFg(e.target.value)} /></div>
                 <div><label className={lbl} htmlFor="bg">{s.bg}</label><input id="bg" type="color" className={`${field} p-1`} value={bg} onChange={(e) => setBg(e.target.value)} /></div>
@@ -201,7 +196,7 @@ export default function Owner() {
                 <label className={lbl} htmlFor="lg">{s.logo}</label>
                 <select id="lg" className={field} value={logoMode} onChange={(e) => setLogoMode(e.target.value as typeof logoMode)}>
                   <option value="none">{s.logoNone}</option>
-                  <option value="brand">{s.logoBrand}</option>
+                  {paymentConfig.logo && <option value="brand">{s.logoBrand}</option>}
                   {uploaded && <option value="upload">{s.logoUpload}</option>}
                 </select>
                 <label className={`${secondary} mt-2 w-full cursor-pointer`}>

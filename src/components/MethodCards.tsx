@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ExternalLink, Smartphone, Wallet } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { InstapayView, VodafoneView } from '../lib/validate';
 import { openExternal } from '../lib/clipboard';
 import { logoSrc, usePrefs } from '../prefs';
@@ -37,14 +37,6 @@ function Shell({ id, color, children, highlighted }: { id: string; color: string
   );
 }
 
-function Steps({ items }: { items: string[] }) {
-  return (
-    <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-sm leading-relaxed">
-      {items.map((s) => <li key={s}>{s}</li>)}
-    </ol>
-  );
-}
-
 export function InstapayCard({ v, highlighted }: { v: InstapayView; highlighted: boolean }) {
   const { t } = usePrefs();
   const [opened, setOpened] = useState(false);
@@ -71,24 +63,9 @@ export function InstapayCard({ v, highlighted }: { v: InstapayView; highlighted:
             <ExternalLink size={20} aria-hidden />
             {t.instapayPay}
           </button>
-          <p className="mt-2 text-xs text-muted dark:text-night-muted">{t.instapayLinkNote}</p>
           {opened && <p role="status" className="mt-2 text-sm font-medium">{t.openedNote}</p>}
         </>
-      ) : (
-        addr && (
-          <div className="mt-4">
-            <CopyButton value={addr.value} label={copyLabel} alwaysLabel className="!min-h-14 w-full !text-lg !font-bold" />
-          </div>
-        )
-      )}
-      <Steps items={t.instapaySteps} />
-      <details className="group mt-3 rounded-xl border border-line dark:border-night-line">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium">
-          {t.instapayUnavailable}
-          <ChevronDown size={18} className="transition-transform group-open:rotate-180" aria-hidden />
-        </summary>
-        <p className="px-3 pb-3 text-sm leading-relaxed text-muted dark:text-night-muted">{t.instapayUnavailableBody}</p>
-      </details>
+      ) : null}
     </Shell>
   );
 }
@@ -117,17 +94,8 @@ export function VodafoneCard({ v, highlighted }: { v: VodafoneView; highlighted:
             <ExternalLink size={20} aria-hidden />
             {t.vodafoneMerchantPay}
           </button>
-          <p className="mt-2 text-xs text-muted dark:text-night-muted">{t.vodafoneMerchantNote}</p>
           {opened && <p role="status" className="mt-2 text-sm font-medium">{t.openedNote}</p>}
         </>
-      )}
-      <h3 className="mt-4 flex items-center gap-2 text-sm font-bold"><Smartphone size={16} aria-hidden />{t.vodafoneGuideTitle}</h3>
-      <Steps items={t.vodafoneSteps} />
-      {!v.link && (
-        <p className="mt-3 flex gap-2 text-xs leading-relaxed text-muted dark:text-night-muted">
-          <Wallet size={16} className="mt-0.5 shrink-0" aria-hidden />
-          <span>{t.vodafoneNoDirect}</span>
-        </p>
       )}
     </Shell>
   );

@@ -1,0 +1,56 @@
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --color-ink: #0f172a;
+  --color-paper: #ffffff;
+  --color-canvas: #f6f7f9;
+  --color-line: #dfe3ea;
+  --color-muted: #475569;
+  --color-night: #0b1220;
+  --color-night-card: #141c2e;
+  --color-night-line: #26314a;
+  --color-night-muted: #a7b2c7;
+}
+
+:root {
+  --brand: #12275e;
+  --accent: #e3c67a;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
+.dark body { background: var(--color-night); color: #eef2f9; }
+.num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+.dark :focus-visible { outline-color: #93c5fd; }
+
+@keyframes pop { 0% { transform: scale(.96); } 100% { transform: scale(1); } }
+.pop { animation: pop .18s ease-out; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---- Printing: only the poster ---- */
+@media print {
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-area { position: absolute; inset: 0; margin: 0 !important; box-shadow: none !important; border: 0 !important; transform: none !important; }
+}

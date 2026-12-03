@@ -31,26 +31,28 @@ const THEMES = {
 const T = {
   ar: {
     scan: 'امسح الكود وادفع',
-    how: ['افتح كاميرا الموبايل ووجهها على الكود', 'اختار إنستاباي أو فودافون كاش', 'كمّل التحويل جوه التطبيق الرسمي'],
     instapay: 'إنستاباي',
     vodafone: 'فودافون كاش',
     amount: 'المبلغ',
     egp: 'جنيه',
     or: 'أو حوّل مباشرة',
+    to: 'باسم',
   },
   en: {
     scan: 'Scan to pay',
-    how: ['Open your phone camera and point it at the code', 'Choose InstaPay or Vodafone Cash', 'Finish the transfer in the official app'],
     instapay: 'InstaPay',
     vodafone: 'Vodafone Cash',
     amount: 'Amount',
     egp: 'EGP',
     or: 'Or transfer directly',
+    to: 'To',
   },
 } as const;
 
 /** Fixed physical size (mm). All inner sizes scale from the poster width, so every format lays out the same. */
 export default function Poster({ template, size, qrSvg, logoUrl, resolved, showDetails, amountText, lang }: Props) {
+  const rv = resolved.instapay ?? resolved.vodafone;
+  const recipient = rv ? (lang === 'en' && rv.recipientNameEn ? rv.recipientNameEn : rv.recipientName) : '';
   const logos = { instapay: resolved.instapay?.logo ? logoSrc(resolved.instapay.logo) : '', vodafone: resolved.vodafone?.logo ? logoSrc(resolved.vodafone.logo) : '' };
   const { w, h } = POSTER_SIZES[size];
   const u = w / 100; // 1 unit = 1% of width
@@ -96,14 +98,12 @@ export default function Poster({ template, size, qrSvg, logoUrl, resolved, showD
           {resolved.instapay && <span style={{ display: 'inline-flex', alignItems: 'center', gap: mm(2), whiteSpace: 'nowrap', background: '#fff', color: '#111', fontWeight: 700, fontSize: mm(4.2), padding: `${mm(1.2)} ${mm(3)}`, borderRadius: mm(2), border: `${mm(0.3)} solid rgba(0,0,0,0.15)` }}>{logos.instapay && <img src={logos.instapay} alt="" style={{ height: mm(3.8), width: 'auto' }} />}{t.instapay}</span>}
           {resolved.vodafone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: mm(2), whiteSpace: 'nowrap', background: '#fff', color: '#111', fontWeight: 700, fontSize: mm(4.2), padding: `${mm(1.2)} ${mm(3)}`, borderRadius: mm(2), border: `${mm(0.3)} solid rgba(0,0,0,0.15)` }}>{logos.vodafone && <img src={logos.vodafone} alt="" style={{ height: mm(5.5), width: 'auto' }} />}{t.vodafone}</span>}
         </div>
-        <ol style={{ margin: 0, paddingInlineStart: mm(5), fontSize: mm(3.3), lineHeight: 1.5, color: th.sub, maxWidth: mm(82) }}>
-          {t.how.map((s) => <li key={s}>{s}</li>)}
-        </ol>
       </div>
 
       {showDetails && (resolved.instapay?.address || resolved.vodafone?.wallet) && (
         <div style={{ borderTop: `${mm(0.3)} solid ${th.rule}`, padding: `${mm(2.2)} ${mm(margin)} ${mm(margin)}`, fontSize: mm(3.4), color: th.sub, textAlign: 'center', lineHeight: 1.5 }}>
           <div style={{ fontSize: mm(3.2) }}>{t.or}</div>
+          {recipient && <div>{t.to}: <b style={{ color: th.fg }}>{recipient}</b></div>}
           {resolved.instapay?.address && <div>{t.instapay}: <b dir="ltr" style={{ color: th.fg, unicodeBidi: 'isolate' }}>{resolved.instapay.address.value}</b></div>}
           {resolved.vodafone?.wallet && <div>{t.vodafone}: <b dir="ltr" style={{ color: th.fg, unicodeBidi: 'isolate' }}>{resolved.vodafone.wallet}</b></div>}
         </div>

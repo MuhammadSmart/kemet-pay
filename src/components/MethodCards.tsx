@@ -5,12 +5,12 @@ import { openExternal } from '../lib/clipboard';
 import { logoSrc, usePrefs } from '../prefs';
 import CopyButton from './CopyButton';
 
-function Row({ label, value, copyLabel }: { label: string; value: string; copyLabel: string }) {
+function Row({ label, value, copyLabel, ltr = false }: { label: string; value: string; copyLabel: string; ltr?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl bg-canvas p-3 dark:bg-night">
       <div className="min-w-0">
         <p className="text-xs text-muted dark:text-night-muted">{label}</p>
-        <p className="mt-0.5 break-all text-lg font-bold" dir="ltr" translate="no"><bdi>{value}</bdi></p>
+        <p className="mt-0.5 break-all text-lg font-bold" dir={ltr ? 'ltr' : 'auto'} translate="no"><bdi>{value}</bdi></p>
       </div>
       <CopyButton value={value} label={copyLabel} />
     </div>
@@ -47,7 +47,7 @@ function Shell({ id, color, children, highlighted }: { id: string; color: string
 }
 
 export function InstapayCard({ v, highlighted }: { v: InstapayView; highlighted: boolean }) {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const [opened, setOpened] = useState(false);
   const addr = v.address;
   const copyLabel = addr?.kind === 'mobile' ? t.instapayCopyMobile : t.instapayCopyAddress;
@@ -58,8 +58,8 @@ export function InstapayCard({ v, highlighted }: { v: InstapayView; highlighted:
         <Badge name={t.instapay} color={v.brandColor} logo={v.logo} />
       </div>
       <div className="space-y-2">
-        {v.recipientName && <Row label={t.recipient} value={v.recipientName} copyLabel={t.copy} />}
-        {addr && <Row label={addr.kind === 'mobile' ? t.instapayMobile : t.instapayAddress} value={addr.value} copyLabel={copyLabel} />}
+        {(lang === 'en' && v.recipientNameEn ? v.recipientNameEn : v.recipientName) && <Row label={t.recipient} value={lang === 'en' && v.recipientNameEn ? v.recipientNameEn : v.recipientName} copyLabel={t.copy} />}
+        {addr && <Row label={addr.kind === 'mobile' ? t.instapayMobile : t.instapayAddress} value={addr.value} copyLabel={copyLabel} ltr />}
       </div>
       {v.link ? (
         <>
@@ -80,7 +80,7 @@ export function InstapayCard({ v, highlighted }: { v: InstapayView; highlighted:
 }
 
 export function VodafoneCard({ v, highlighted }: { v: VodafoneView; highlighted: boolean }) {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const [opened, setOpened] = useState(false);
   return (
     <Shell id="vodafone" color={v.brandColor} highlighted={highlighted}>
@@ -89,8 +89,8 @@ export function VodafoneCard({ v, highlighted }: { v: VodafoneView; highlighted:
         <Badge name={t.vodafone} color={v.brandColor} logo={v.logo} />
       </div>
       <div className="space-y-2">
-        {v.recipientName && <Row label={t.recipient} value={v.recipientName} copyLabel={t.copy} />}
-        {v.wallet && <Row label={t.vodafoneWallet} value={v.wallet} copyLabel={t.vodafoneCopyWallet} />}
+        {(lang === 'en' && v.recipientNameEn ? v.recipientNameEn : v.recipientName) && <Row label={t.recipient} value={lang === 'en' && v.recipientNameEn ? v.recipientNameEn : v.recipientName} copyLabel={t.copy} />}
+        {v.wallet && <Row label={t.vodafoneWallet} value={v.wallet} copyLabel={t.vodafoneCopyWallet} ltr />}
       </div>
       {v.link && (
         <>

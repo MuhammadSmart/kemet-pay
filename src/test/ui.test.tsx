@@ -30,13 +30,41 @@ describe('customer page', () => {
     expect(document.documentElement.dir).toBe('ltr');
   });
   it('shows the demo banner while demoMode is on', () => {
+    paymentConfig.demoMode = true;
+    try {
+      mount();
+      expect(screen.getByRole('note')).toHaveTextContent('بيانات تجريبية');
+    } finally {
+      paymentConfig.demoMode = false;
+    }
+  });
+  it('has no demo banner when demoMode is off (live details)', () => {
+    expect(paymentConfig.demoMode).toBe(false);
     mount();
-    expect(screen.getByRole('note')).toHaveTextContent('بيانات تجريبية');
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+  it('shows the recipient name: Arabic on the Arabic page, English spelling on the English page', async () => {
+    mount();
+    expect(screen.getAllByText('باسم علي')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: /English|EN/ }));
+    expect(screen.getAllByText('Ali')).toHaveLength(2);
   });
   it('shows both methods with the configured details', () => {
     mount();
-    expect(screen.getByText(paymentConfig.instapay.paymentAddress)).toBeInTheDocument();
-    expect(screen.getByText(paymentConfig.vodafoneCash.walletNumber)).toBeInTheDocument();
+    expect(screen.getAllByText(paymentConfig.instapay.paymentAddress).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(paymentConfig.vodafoneCash.walletNumber).length).toBeGreaterThan(0);
+  });
+  it('shows a mobile-number InstaPay address left-to-right, unbroken, and copies it exactly', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+    mount();
+    expect(paymentConfig.instapay.paymentAddress).toBe('01036870525');
+    const el = document.querySelector('#instapay [dir="ltr"]')!;
+    expect(el.textContent).toBe('01036870525');
+    expect(el.getAttribute('dir')).toBe('ltr');
+    await userEvent.click(screen.getByRole('button', { name: 'انسخ رقم إنستاباي' }));
+    expect(writeText).toHaveBeenCalledWith('01036870525');
   });
   it('shows no amount anywhere, even when ?amount= is in the URL', () => {
     mount('?amount=350');
@@ -58,6 +86,20 @@ describe('customer page', () => {
     fireEvent.error(imgs[0]);
     expect(document.querySelectorAll('article img')).toHaveLength(1);
     expect(screen.getAllByText('إنستاباي').length).toBeGreaterThan(0);
+  });
+  it('every copy button copies exactly the value shown next to it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+    mount();
+    const rows = [...document.querySelectorAll('article p[translate="no"]')];
+    expect(rows.map((r) => r.textContent)).toEqual(['باسم علي', '01036870525', 'باسم علي', '01036870525']);
+    const buttons = screen.getAllByRole('button', { name: /^(نسخ|انسخ)/ });
+    expect(buttons).toHaveLength(4);
+    for (let i = 0; i < 4; i++) {
+      await userEvent.click(buttons[i]);
+      expect(writeText).toHaveBeenLastCalledWith(rows[i].textContent);
+    }
   });
   it('copies the wallet number', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

@@ -86,6 +86,7 @@ export type MethodId = 'instapay' | 'vodafone';
 
 export interface InstapayView {
   recipientName: string;
+  recipientNameEn: string;
   address: { kind: AddressKind; value: string } | null;
   link: string | null;
   brandColor: string;
@@ -93,6 +94,7 @@ export interface InstapayView {
 }
 export interface VodafoneView {
   recipientName: string;
+  recipientNameEn: string;
   wallet: string | null;
   link: string | null;
   brandColor: string;
@@ -119,6 +121,7 @@ export function resolveConfig(c: PaymentConfig): ResolvedConfig {
     if (address || link) {
       instapay = {
         recipientName: c.instapay.recipientName.trim(),
+        recipientNameEn: (c.instapay.recipientNameEn ?? '').trim(),
         address,
         link,
         brandColor: c.instapay.brandColor,
@@ -135,6 +138,7 @@ export function resolveConfig(c: PaymentConfig): ResolvedConfig {
     if (wallet) {
       vodafone = {
         recipientName: c.vodafoneCash.recipientName.trim(),
+        recipientNameEn: (c.vodafoneCash.recipientNameEn ?? '').trim(),
         wallet,
         link,
         brandColor: c.vodafoneCash.brandColor,

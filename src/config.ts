@@ -20,6 +20,8 @@ export interface PaymentConfig {
   instapay: {
     enabled: boolean;
     recipientName: string;
+    /** Optional English spelling, shown on the English page. */
+    recipientNameEn?: string;
     /** Registered mobile number (01xxxxxxxxx) OR an InstaPay address (name@instapay). */
     paymentAddress: string;
     /** Official payment link copied from the InstaPay app (https://ipn.eg/S/...). Optional. */
@@ -31,6 +33,8 @@ export interface PaymentConfig {
   vodafoneCash: {
     enabled: boolean;
     recipientName: string;
+    /** Optional English spelling, shown on the English page. */
+    recipientNameEn?: string;
     /** Egyptian mobile number of the Vodafone Cash wallet (010xxxxxxxx). */
     walletNumber: string;
     /** Official merchant link, only if Vodafone gave you one. Optional. */
@@ -50,13 +54,14 @@ export const paymentConfig: PaymentConfig = {
   logo: '', // optional brand mark under /public (e.g. 'logo.svg'); empty = text-only header
   currency: 'EGP',
   defaultLanguage: 'ar',
-  siteUrl: '',
-  demoMode: true,
+  siteUrl: 'https://muhammadsmart.github.io/kemet-pay/',
+  demoMode: false,
 
   instapay: {
     enabled: true,
-    recipientName: 'اسم المستلم (تجريبي)',
-    paymentAddress: 'kemet@instapay',
+    recipientName: 'باسم علي',
+    recipientNameEn: 'Ali',
+    paymentAddress: '01036870525',
     paymentLink: '',
     logo: 'brands/instapay.png',
     brandColor: '#6d28d9',
@@ -64,8 +69,9 @@ export const paymentConfig: PaymentConfig = {
 
   vodafoneCash: {
     enabled: true,
-    recipientName: 'اسم المستلم (تجريبي)',
-    walletNumber: '01000000000',
+    recipientName: 'باسم علي',
+    recipientNameEn: 'Ali',
+    walletNumber: '01036870525',
     merchantPaymentLink: '',
     logo: 'brands/vodafone.svg',
     brandColor: '#d40000',

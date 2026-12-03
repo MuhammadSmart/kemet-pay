@@ -92,7 +92,7 @@ describe('missing configuration', () => {
     c.instapay.paymentLink = 'https://evil.example/pay';
     const r = resolveConfig(c);
     expect(r.instapay?.link).toBeNull();
-    expect(r.instapay?.address?.value).toBe('kemet@instapay');
+    expect(r.instapay?.address?.value).toBe(base.instapay.paymentAddress);
     expect(r.issues).toContain('instapay.paymentLink');
   });
 });

@@ -45,7 +45,7 @@ describe('customer page', () => {
   });
   it('shows the recipient name: Arabic on the Arabic page, English spelling on the English page', async () => {
     mount();
-    expect(screen.getAllByText('باسم علي')).toHaveLength(2);
+    expect(screen.getAllByText('علي')).toHaveLength(2);
     await userEvent.click(screen.getByRole('button', { name: /English|EN/ }));
     expect(screen.getAllByText('Ali')).toHaveLength(2);
   });
@@ -93,7 +93,7 @@ describe('customer page', () => {
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
     mount();
     const rows = [...document.querySelectorAll('article p[translate="no"]')];
-    expect(rows.map((r) => r.textContent)).toEqual(['باسم علي', '01036870525', 'باسم علي', '01036870525']);
+    expect(rows.map((r) => r.textContent)).toEqual(['علي', '01036870525', 'علي', '01036870525']);
     const buttons = screen.getAllByRole('button', { name: /^(نسخ|انسخ)/ });
     expect(buttons).toHaveLength(4);
     for (let i = 0; i < 4; i++) {

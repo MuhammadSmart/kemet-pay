@@ -36,7 +36,7 @@ const T = {
     amount: 'المبلغ',
     egp: 'جنيه',
     or: 'أو حوّل مباشرة',
-    to: 'باسم',
+    to: 'الاسم',
   },
   en: {
     scan: 'Scan to pay',

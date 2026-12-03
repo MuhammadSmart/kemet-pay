@@ -59,7 +59,7 @@ export const paymentConfig: PaymentConfig = {
 
   instapay: {
     enabled: true,
-    recipientName: 'باسم علي',
+    recipientName: 'علي',
     recipientNameEn: 'Ali',
     paymentAddress: '01036870525',
     paymentLink: '',
@@ -69,7 +69,7 @@ export const paymentConfig: PaymentConfig = {
 
   vodafoneCash: {
     enabled: true,
-    recipientName: 'باسم علي',
+    recipientName: 'علي',
     recipientNameEn: 'Ali',
     walletNumber: '01036870525',
     merchantPaymentLink: '',

@@ -1,3 +1,4 @@
+import { logoSrc } from '../prefs';
 import { paymentConfig } from '../config';
 import type { ResolvedConfig } from '../lib/validate';
 
@@ -50,6 +51,7 @@ const T = {
 
 /** Fixed physical size (mm). All inner sizes scale from the poster width, so every format lays out the same. */
 export default function Poster({ template, size, qrSvg, logoUrl, resolved, showDetails, amountText, lang }: Props) {
+  const logos = { instapay: resolved.instapay?.logo ? logoSrc(resolved.instapay.logo) : '', vodafone: resolved.vodafone?.logo ? logoSrc(resolved.vodafone.logo) : '' };
   const { w, h } = POSTER_SIZES[size];
   const u = w / 100; // 1 unit = 1% of width
   const mm = (n: number) => `${(n * u).toFixed(2)}mm`;
@@ -90,9 +92,9 @@ export default function Poster({ template, size, qrSvg, logoUrl, resolved, showD
           style={{ width: mm(qrWidth), height: mm(qrWidth), padding: qrTile ? mm(2) : 0, background: qrTile ? '#fff' : 'transparent', borderRadius: mm(2.5), boxSizing: 'border-box', border: template === 'branded' ? `${mm(0.8)} solid ${th.accent}` : undefined }}
           dangerouslySetInnerHTML={{ __html: qrSvg.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ') }}
         />
-        <div style={{ display: 'flex', gap: mm(3) }}>
-          {resolved.instapay && <span style={{ background: resolved.instapay.brandColor, color: '#fff', fontWeight: 700, fontSize: mm(4.4), padding: `${mm(1.4)} ${mm(4)}`, borderRadius: mm(2) }}>{t.instapay}</span>}
-          {resolved.vodafone && <span style={{ background: resolved.vodafone.brandColor, color: '#fff', fontWeight: 700, fontSize: mm(4.4), padding: `${mm(1.4)} ${mm(4)}`, borderRadius: mm(2) }}>{t.vodafone}</span>}
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: mm(2.5) }}>
+          {resolved.instapay && <span style={{ display: 'inline-flex', alignItems: 'center', gap: mm(2), whiteSpace: 'nowrap', background: '#fff', color: '#111', fontWeight: 700, fontSize: mm(4.2), padding: `${mm(1.2)} ${mm(3)}`, borderRadius: mm(2), border: `${mm(0.3)} solid rgba(0,0,0,0.15)` }}>{logos.instapay && <img src={logos.instapay} alt="" style={{ height: mm(3.8), width: 'auto' }} />}{t.instapay}</span>}
+          {resolved.vodafone && <span style={{ display: 'inline-flex', alignItems: 'center', gap: mm(2), whiteSpace: 'nowrap', background: '#fff', color: '#111', fontWeight: 700, fontSize: mm(4.2), padding: `${mm(1.2)} ${mm(3)}`, borderRadius: mm(2), border: `${mm(0.3)} solid rgba(0,0,0,0.15)` }}>{logos.vodafone && <img src={logos.vodafone} alt="" style={{ height: mm(5.5), width: 'auto' }} />}{t.vodafone}</span>}
         </div>
         <ol style={{ margin: 0, paddingInlineStart: mm(5), fontSize: mm(3.3), lineHeight: 1.5, color: th.sub, maxWidth: mm(82) }}>
           {t.how.map((s) => <li key={s}>{s}</li>)}

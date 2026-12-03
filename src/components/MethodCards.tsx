@@ -18,10 +18,19 @@ function Row({ label, value, copyLabel }: { label: string; value: string; copyLa
 }
 
 function Badge({ name, color, logo }: { name: string; color: string; logo: string }) {
-  return logo ? (
-    <img src={logoSrc(logo)} alt={name} className="h-10 w-auto max-w-32 object-contain" />
-  ) : (
-    <span className="inline-flex h-10 items-center rounded-lg px-3 text-base font-bold text-white" style={{ background: color }}>{name}</span>
+  // Official mark unaltered (on a white pad for clear space) with the text name beside it.
+  // Without a logo file, or if it fails to load, the coloured text badge shows instead.
+  const [failed, setFailed] = useState(false);
+  if (!logo || failed) {
+    return <span className="inline-flex h-10 items-center rounded-lg px-3 text-base font-bold text-white" style={{ background: color }}>{name}</span>;
+  }
+  return (
+    <span className="inline-flex items-center gap-3">
+      <span className="inline-flex h-11 items-center rounded-lg bg-white px-2.5 ring-1 ring-black/10">
+        <img src={logoSrc(logo)} alt="" className="h-7 w-auto max-w-32 object-contain" onError={() => setFailed(true)} />
+      </span>
+      <span className="text-lg font-bold">{name}</span>
+    </span>
   );
 }
 

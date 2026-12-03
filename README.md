@@ -64,7 +64,7 @@ Rules the app enforces:
 | Vodafone Cash direct payment from the web page | **Not supported.** Vodafone Cash has no public web payment API for personal wallets. The page shows the number, a copy button and the transfer steps (dial `*9*7#` or use the Ana Vodafone app). A merchant link is shown only if you configure one. |
 | InstaPay deep links / invented URL schemes | **Not used.** Only the official `https` payment link you paste is opened. |
 | Confirming that a payment arrived | **Not possible** without a backend and an official verification API. The page never says a payment succeeded. Check your InstaPay / wallet notifications. |
-| Official InstaPay and Vodafone logos | **Not bundled** (trademarks, no public asset kit found). The page uses coloured text badges. Put official files in `public/` and set `instapay.logo` / `vodafoneCash.logo` in the config. Brand colours are approximations: check them against each brand's guidelines. |
+| Official InstaPay and Vodafone logos | **Bundled unmodified** in `public/brands/`, with sources listed under Brand marks below. If an image fails to load, a coloured text badge shows instead. |
 
 ## QR codes and printing
 
@@ -102,3 +102,10 @@ Note: GitHub's Pages terms restrict use as a free host for commercial transactio
 ## Header logo
 
 The customer page ships text-only (no image mark). To add one later, put the file in `public/` and set `logo` in `src/config.ts`.
+
+## Brand marks
+
+The InstaPay and Vodafone marks are used as published, with no recolouring or effects, on a white pad for clear space, with the text name beside each. Both belong to their owners and are shown only to identify the payment method.
+- `public/brands/instapay.png`: from the InstaPay website, https://www.instapay.eg/wp-content/uploads/2022/03/logo.png (only the empty white margin was trimmed).
+- `public/brands/vodafone.svg`: the Vodafone logo symbol (`icon-vodafone-logo`) from Vodafone Egypt's own site, https://web.vodafone.com.eg/en/newsroom (same shapes and colours, copied from the page's inline SVG).
+To use other files, replace them and keep the names, or change `logo` under `instapay` and `vodafoneCash` in `src/config.ts`.

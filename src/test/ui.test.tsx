@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 import Pay from '../pages/Pay';
@@ -48,6 +48,16 @@ describe('customer page', () => {
     mount();
     expect(document.querySelector('header img')).toBeNull();
     expect(paymentConfig.logo).toBe('');
+  });
+  it('shows each official mark with the text name beside it, and falls back to a text badge if the image fails', () => {
+    mount();
+    const imgs = [...document.querySelectorAll('article img')] as HTMLImageElement[];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([expect.stringMatching(/brands\/instapay\.png$/), expect.stringMatching(/brands\/vodafone\.svg$/)]);
+    expect(screen.getAllByText('إنستاباي').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('فودافون كاش').length).toBeGreaterThan(0);
+    fireEvent.error(imgs[0]);
+    expect(document.querySelectorAll('article img')).toHaveLength(1);
+    expect(screen.getAllByText('إنستاباي').length).toBeGreaterThan(0);
   });
   it('copies the wallet number', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

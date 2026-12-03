@@ -58,7 +58,7 @@ export const paymentConfig: PaymentConfig = {
     recipientName: 'اسم المستلم (تجريبي)',
     paymentAddress: 'kemet@instapay',
     paymentLink: '',
-    logo: '',
+    logo: 'brands/instapay.png',
     brandColor: '#6d28d9',
   },
 
@@ -67,7 +67,7 @@ export const paymentConfig: PaymentConfig = {
     recipientName: 'اسم المستلم (تجريبي)',
     walletNumber: '01000000000',
     merchantPaymentLink: '',
-    logo: '',
+    logo: 'brands/vodafone.svg',
     brandColor: '#d40000',
   },
 
